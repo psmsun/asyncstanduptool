@@ -1,5 +1,9 @@
 node_modules
 build
 .env
+
+# Local runtime artifacts / secrets — never commit
+db.sqlite
+session-secret.key
 npm-debug.log
 yarn-error.log

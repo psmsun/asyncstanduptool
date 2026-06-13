@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  D1 reference mockup — TEAM BOARD (PSM-11). Consumed by T4.
+  This is static reference markup, NOT a wired template. Coders reproduce this
+  structure in whatever Fastify view layer T1 establishes and bind the real
+  data. The class contract here is canonical: keep the class names and nesting.
+  Stylesheet path below is the design path; serve styles.css as a static asset
+  in the app and link it as /styles.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team board — Async Standup</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>Standup board</h1>
+      <span class="team-name">Platform team</span>
+    </header>
+
+    <!-- TODAY: tinted, shown first (client: "show today's updates at the top") -->
+    <section class="board__section board__section--today" aria-labelledby="today-h">
+      <h2 class="board__section-title" id="today-h">Today · Sat 14 Jun</h2>
+
+      <!-- Normal entry -->
+      <article class="entry">
+        <div class="entry__head">
+          <span class="entry__author">Ada Lovelace</span>
+          <span class="entry__meta entry__meta--time">9:02 AM</span>
+        </div>
+        <div class="entry__fields">
+          <div class="entry__field entry__field--yesterday">
+            <div class="entry__field-label">Yesterday</div>
+            <div class="entry__field-body">Shipped the auth session refactor and reviewed two PRs.</div>
+          </div>
+          <div class="entry__field entry__field--today">
+            <div class="entry__field-label">Today</div>
+            <div class="entry__field-body">Start the team-isolation tests for the board view.</div>
+          </div>
+          <div class="entry__field entry__field--blockers">
+            <div class="entry__field-label">Blockers</div>
+            <div class="entry__field-body">None.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Blocked entry: red left border + tint + text badge -->
+      <article class="entry entry--blocked">
+        <div class="entry__head">
+          <span class="entry__author">Grace Hopper</span>
+          <span class="badge--blocked">Blocked</span>
+          <span class="entry__meta entry__meta--time">8:47 AM</span>
+        </div>
+        <div class="entry__fields">
+          <div class="entry__field entry__field--yesterday">
+            <div class="entry__field-label">Yesterday</div>
+            <div class="entry__field-body">Wired the seed-if-empty boot path.</div>
+          </div>
+          <div class="entry__field entry__field--today">
+            <div class="entry__field-label">Today</div>
+            <div class="entry__field-body">Can't progress the migration until the schema is reviewed.</div>
+          </div>
+          <div class="entry__field entry__field--blockers">
+            <div class="entry__field-label">Blockers</div>
+            <div class="entry__field-body">Waiting on CTO sign-off for the entries table schema.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- No update yet: muted, dashed, low emphasis. A roster member who
+           hasn't posted today. NOT an .entry card — there is no content. -->
+      <div class="no-update">
+        <span class="no-update__author">Alan Turing</span>
+        <span class="no-update__label">No update yet</span>
+      </div>
+    </section>
+
+    <!-- EARLIER: prior days, plain (no tint) -->
+    <section class="board__section" aria-labelledby="earlier-h">
+      <h2 class="board__section-title" id="earlier-h">Fri 13 Jun</h2>
+      <article class="entry">
+        <div class="entry__head">
+          <span class="entry__author">Ada Lovelace</span>
+          <span class="entry__meta entry__meta--time">9:10 AM</span>
+        </div>
+        <div class="entry__fields">
+          <div class="entry__field entry__field--yesterday">
+            <div class="entry__field-label">Yesterday</div>
+            <div class="entry__field-body">Set up the app factory and inject() test seam.</div>
+          </div>
+          <div class="entry__field entry__field--today">
+            <div class="entry__field-label">Today</div>
+            <div class="entry__field-body">Auth session refactor.</div>
+          </div>
+          <div class="entry__field entry__field--blockers">
+            <div class="entry__field-label">Blockers</div>
+            <div class="entry__field-body">None.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- EMPTY STATE (render this INSTEAD of the sections when the team has no
+         entries at all). Shown here for reference only. -->
+    <!--
+    <div class="empty">
+      <p>No standups yet. Be the first to post today's update.</p>
+    </div>
+    -->
+  </div>
+</body>
+</html>

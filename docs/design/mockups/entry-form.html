@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  D1 reference mockup — ENTRY FORM (PSM-11). Consumed by T3.
+  Static reference markup, NOT a wired template. Plain server-rendered form:
+  POST to the server, full-page response, no JS required. Coders bind the
+  action/method and re-render with values + errors on validation failure.
+
+  The block below shows the SUCCESS-submit banner and an INVALID field
+  (commented variants) so all states live in one file.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post your standup — Async Standup</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>Post your standup</h1>
+      <span class="team-name">Platform team · Sat 14 Jun</span>
+    </header>
+
+    <!-- SUCCESS banner: rendered after a successful post (e.g. on redirect back
+         to the form or board). Reference only. -->
+    <!-- <div class="banner banner--success" role="status">Update posted for today.</div> -->
+
+    <!-- ERROR banner: rendered on a save/load failure. Reference only. -->
+    <!-- <div class="banner banner--error" role="alert">Couldn't save your update. Please try again.</div> -->
+
+    <form class="form" method="post" action="#">
+      <div class="form__row">
+        <label class="form__label" for="yesterday">What did you do yesterday?</label>
+        <textarea class="field" id="yesterday" name="yesterday" required></textarea>
+      </div>
+
+      <div class="form__row">
+        <label class="form__label" for="today">What are you doing today?</label>
+        <textarea class="field" id="today" name="today" required></textarea>
+      </div>
+
+      <!-- INVALID variant: add .field--invalid + aria-invalid + aria-describedby
+           and render the .field-error. Shown here populated for reference. -->
+      <div class="form__row">
+        <label class="form__label" for="blockers">Anything blocking you?</label>
+        <textarea class="field field--invalid" id="blockers" name="blockers"
+                  aria-invalid="true" aria-describedby="blockers-err"></textarea>
+        <p class="field-error" id="blockers-err">Please say "none" if nothing is blocking you.</p>
+        <p class="form__hint">Leave focused on your blocker if you have one — it gets flagged on the board.</p>
+      </div>
+
+      <div class="form__row">
+        <button class="btn btn--primary" type="submit">Post update</button>
+        <a class="btn btn--quiet" href="#">Cancel</a>
+      </div>
+    </form>
+
+    <!-- LOADING note: this is a plain server-rendered form. There is no client
+         loading state; the browser shows its own navigation indicator on submit.
+         If a future ticket adds async submission, it gets its own spec. -->
+  </div>
+</body>
+</html>

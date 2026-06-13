@@ -1,0 +1,257 @@
+/* ============================================================================
+   Async Standup Tool — D1 design pattern (PSM-11)
+   Plain CSS. No framework, no build step. Server-rendered HTML only.
+   Canonical stylesheet T3/T4 adopt directly. Serve as a static asset and link
+   once from the page <head>: <link rel="stylesheet" href="/styles.css">
+   ----------------------------------------------------------------------------
+   Conventions:
+   - Design tokens live in :root custom properties. Change a value here, not in
+     markup. Do not introduce inline styles or per-page CSS files.
+   - Class naming is flat and semantic (.board, .entry, .entry--blocked). No
+     utility soup, no nesting deeper than one modifier.
+   - Mobile-first. One breakpoint at 640px widens the entry grid. Nothing else
+     reflows because the layout is a single readable column by design.
+   ========================================================================== */
+
+:root {
+  /* Color */
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-border: #e3e6ea;
+  --color-text: #1c1f23;
+  --color-text-muted: #6b7280;
+  --color-accent: #2563eb;          /* links, focus, primary action */
+  --color-accent-text: #ffffff;
+  --color-today: #eef4ff;           /* today's section tint */
+  --color-blocked: #b42318;         /* blocked mark (AA on surface) */
+  --color-blocked-bg: #fef3f2;
+  --color-blocked-border: #f0aaa3;
+  --color-error: #b42318;
+  --color-error-bg: #fef3f2;
+  --color-success: #067647;
+  --color-success-bg: #ecfdf3;
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Space + shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 8px;
+  --maxw: 760px;                    /* one comfortable reading column */
+}
+
+/* Reset (minimal) -------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--color-accent); }
+
+/* Visible focus everywhere — never remove the outline. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Layout shell ----------------------------------------------------------- */
+.page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.site-header h1 { font-size: 1.25rem; }
+.site-header .team-name { color: var(--color-text-muted); font-size: 0.9rem; }
+
+/* Board ------------------------------------------------------------------ */
+.board__section { margin-bottom: var(--space-6); }
+
+.board__section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+}
+
+/* Today's updates get a subtle tint so they read first (client: "show
+   today's updates at the top"). */
+.board__section--today {
+  background: var(--color-today);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: 0 calc(-1 * var(--space-4)) var(--space-6);
+}
+.board__section--today .board__section-title { color: var(--color-accent); }
+
+/* Entry card ------------------------------------------------------------- */
+.entry {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.entry__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.entry__author { font-weight: 600; }
+.entry__meta { color: var(--color-text-muted); font-size: 0.85rem; }
+.entry__meta--time { margin-left: auto; }   /* push timestamp to the right */
+
+/* The three standup fields. Stacked on mobile, side-by-side from 640px. */
+.entry__fields { display: grid; gap: var(--space-3); }
+.entry__field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+.entry__field-body { white-space: pre-wrap; }   /* preserve user line breaks */
+
+/* --- Blocked treatment ---------------------------------------------------
+   A blocked entry must be unmissable on a scan but not alarmist. Red left
+   border + tinted surface + a text badge. The badge carries a word, not just
+   color, so it survives colorblindness and grayscale printing. */
+.entry--blocked {
+  border-color: var(--color-blocked-border);
+  background: var(--color-blocked-bg);
+  border-left: 4px solid var(--color-blocked);
+}
+.badge--blocked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-blocked);
+  background: var(--color-surface);
+  border: 1px solid var(--color-blocked-border);
+  border-radius: 999px;
+  padding: 2px var(--space-2);
+}
+/* The blockers field itself, emphasized within a blocked entry. */
+.entry--blocked .entry__field--blockers .entry__field-body { font-weight: 600; }
+
+/* --- "No update yet" row -------------------------------------------------
+   A roster member who hasn't posted today. Low emphasis, dashed, muted — so
+   the manager can scan who's missing without it competing with real updates.
+   Deliberately NOT a full .entry card: it has no content to show. */
+.no-update {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  background: transparent;
+}
+.no-update__author { font-weight: 600; color: var(--color-text); }
+.no-update__label { font-size: 0.85rem; margin-left: auto; }
+
+/* Empty state (no entries and no roster yet) ----------------------------- */
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Entry form ------------------------------------------------------------- */
+.form { background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius); padding: var(--space-5); }
+.form__row { margin-bottom: var(--space-4); }
+.form__label { display: block; font-weight: 600; margin-bottom: var(--space-2); }
+.form__hint { color: var(--color-text-muted); font-size: 0.85rem;
+  margin-top: var(--space-1); }
+
+.field {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  resize: vertical;
+}
+.field:focus-visible { outline: 2px solid var(--color-accent);
+  outline-offset: 0; border-color: var(--color-accent); }
+textarea.field { min-height: 84px; }
+
+/* Validation: error field + message. Coders set aria-invalid + aria-describedby
+   on the field, pointing at the .field-error id. */
+.field--invalid { border-color: var(--color-error); background: var(--color-error-bg); }
+.field-error { color: var(--color-error); font-size: 0.85rem; margin-top: var(--space-1); }
+
+/* Buttons (the only interactive control style; one primary, one quiet) ---- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+}
+.btn--primary { background: var(--color-accent); color: var(--color-accent-text); }
+.btn--primary:hover { filter: brightness(0.95); }
+.btn--quiet { background: transparent; color: var(--color-accent);
+  border-color: var(--color-border); }
+
+/* Page-level feedback banners (success after post / load or save error) --- */
+.banner { border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4); font-size: 0.95rem; }
+.banner--success { background: var(--color-success-bg); color: var(--color-success); }
+.banner--error { background: var(--color-error-bg); color: var(--color-error); }
+
+/* Responsive ------------------------------------------------------------- */
+@media (min-width: 640px) {
+  /* The three standup fields read side-by-side on wider screens. */
+  .entry__fields { grid-template-columns: 1fr 1fr 1fr; }
+  /* When blocked, blockers field spans full width under the two day fields. */
+  .entry--blocked .entry__fields { grid-template-columns: 1fr 1fr; }
+  .entry--blocked .entry__field--blockers { grid-column: 1 / -1; }
+}
+
+/* Respect reduced motion (we use none today, but keep the guard for T3/T4). */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

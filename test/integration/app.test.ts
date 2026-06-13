@@ -1,15 +1,14 @@
 import { test, expect } from 'vitest'
-import buildApp from '../../app'
+import { buildApp } from '../../src/app'
 
-test('should return 200 for /healthz', async () => {
-  const app = buildApp({ db: ':memory:' })
-  await app.ready()
-
+test('requests the "/healthz" route', async () => {
+  const app = buildApp({ dbPath: ':memory:' })
+  
   const response = await app.inject({
     method: 'GET',
     url: '/healthz'
   })
 
   expect(response.statusCode).toBe(200)
-  expect(response.json()).toEqual({ status: 'ok' })
+  expect(JSON.parse(response.payload)).toEqual({ status: 'ok' })
 })

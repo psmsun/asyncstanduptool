@@ -1,19 +1,23 @@
 <!DOCTYPE html>
 <!--
-  D1 reference mockup — ENTRY FORM (PSM-11). Consumed by T3.
+  D1 reference mockup — ENTRY FORM (PSM-17). Consumed by T3.
   Static reference markup, NOT a wired template. Plain server-rendered form:
-  POST to the server, full-page response, no JS required. Coders bind the
-  action/method and re-render with values + errors on validation failure.
+  POST to the server, full-page response, no JS required. T1 ships
+  @fastify/formbody, so the urlencoded POST body parses out of the box. Coders
+  bind the action/method and re-render with values + errors on validation
+  failure.
 
   The block below shows the SUCCESS-submit banner and an INVALID field
   (commented variants) so all states live in one file.
+  In the running app the stylesheet is served at `/styles.css`; the relative
+  link below is only for previewing this file directly in a browser.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Post your standup — Async Standup</title>
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../../../public/styles.css">
 </head>
 <body>
   <div class="page">

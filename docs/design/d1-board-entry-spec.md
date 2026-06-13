@@ -1,29 +1,58 @@
-# D1 — Board / Entry design spec (PSM-11)
+# D1 — Board / Entry design spec (PSM-17)
 
-**Version:** v1 · **Owner:** DesignHead · **Status:** approved (DesignHead, 2026-06-14)
-**Consumed by:** T3 (entry form) and T4 (team board). **Milestone:** Standup MVP.
+**Version:** v2 · **Owner:** DesignHead · **Status:** approved (DesignHead, 2026-06-14)
+**Ticket:** PSM-17 (Gate A D1) · **Parent:** PSM-6 · **Consumed by:** T3 (entry
+form) and T4 (team board). **Milestone:** Standup MVP.
+
+> v2 (PSM-17) reconciles the founding pattern (originally drafted under PSM-11)
+> with the **now-landed T1 skeleton** and promotes the stylesheet to its served
+> location. The visual contract (states, classes, responsive behavior) is
+> unchanged from v1 — only the implementation path is pinned down. See
+> §0 below.
 
 This is the founding design pattern for the Async Standup Tool. The repo had no
 design system before this ticket, so the patterns defined here *are* the system.
 Plain CSS, server-rendered HTML, no framework, no SPA — per the locked stack and
 the client's explicit "clean and simple, nothing fancy".
 
-## Deliverables in this branch
+## Deliverables
 
 | File | What it is | Who consumes |
 |------|-----------|--------------|
-| `docs/design/styles.css` | Canonical stylesheet (tokens + all classes). Serve as a static asset; link once as `/styles.css`. | T3, T4 |
+| `public/styles.css` | **Canonical** stylesheet (tokens + all classes). Single source of truth, served by T1's `@fastify/static` at `/styles.css`. | T3, T4 |
 | `docs/design/mockups/board.html` | Reference markup for the team board, incl. blocked entry + no-update row + empty state. | T4 |
 | `docs/design/mockups/entry-form.html` | Reference markup for the entry form, incl. validation/banner states. | T3 |
 | this spec | The contract: states, responsive, component mapping. | T3, T4, CTO |
 
 The mockups are **reference markup, not wired templates.** Coders reproduce the
-class structure in whatever Fastify view layer T1 establishes (engine choice is
-the CTO's; the markup is engine-agnostic) and bind real data. **The class names
-and nesting are the contract — keep them.** Tokens change in `:root`, never in
-markup; no inline styles, no per-page CSS files.
+class structure server-side (see §0 on the rendering path) and bind real data.
+**The class names and nesting are the contract — keep them.** Tokens change in
+`:root`, never in markup; no inline styles, no per-page CSS files.
 
 ---
+
+## 0. Implementation path against the T1 skeleton
+
+T1 has landed. This is what it gives D1's consumers, so the pattern is buildable
+**without adding a framework or a build step** (PSM-17 acceptance):
+
+- **Stylesheet** → `public/styles.css`, served as a static asset by
+  `@fastify/static` (a T1 dependency; `public/` is the static root). Link it once
+  per page: `<link rel="stylesheet" href="/styles.css">`. Do not fork or inline
+  it. *(The app must register `@fastify/static` with `root: public/` — wiring is
+  T1/CTO's, but the asset and its served path are fixed here.)*
+- **Entry-form POST** → `@fastify/formbody` is a T1 dependency, so the plain
+  urlencoded form body (`yesterday` / `today` / `blockers`) parses with no extra
+  work. Use POST→redirect→GET for the success case (see §1, Entry form).
+- **HTML rendering** → T1 ships **no template engine**. The markup contract here
+  is deliberately engine-agnostic, so T3/T4 render it via server-side template
+  literals (simplest, matches "nothing fancy") **or** a CTO-chosen
+  `@fastify/view` engine. Picking/adding an engine is a CTO architecture call,
+  **not** a design dependency — D1 does not block on it. Whatever the engine, the
+  class names and nesting below are the contract.
+
+No JS framework, no SPA, no client build step is introduced by D1 — consistent
+with the locked stack and the client brief.
 
 ## 1. States
 

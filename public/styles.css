@@ -1,8 +1,13 @@
 /* ============================================================================
-   Async Standup Tool — D1 design pattern (PSM-11)
+   Async Standup Tool — D1 design pattern (PSM-17)
    Plain CSS. No framework, no build step. Server-rendered HTML only.
-   Canonical stylesheet T3/T4 adopt directly. Serve as a static asset and link
-   once from the page <head>: <link rel="stylesheet" href="/styles.css">
+   CANONICAL stylesheet — single source of truth. T3/T4 adopt it directly.
+
+   Served as a static asset from T1's @fastify/static root (this `public/` dir);
+   link once from the page <head>:  <link rel="stylesheet" href="/styles.css">
+
+   This file lives at the served path on purpose (PSM-17 acceptance: "a single
+   stylesheet committed to the repo"). Do not copy it elsewhere or fork it.
    ----------------------------------------------------------------------------
    Conventions:
    - Design tokens live in :root custom properties. Change a value here, not in
@@ -230,6 +235,8 @@ textarea.field { min-height: 84px; }
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius);
   border: 1px solid transparent;
+  text-decoration: none;              /* .btn--quiet is rendered as an <a> */
+  display: inline-block;
 }
 .btn--primary { background: var(--color-accent); color: var(--color-accent-text); }
 .btn--primary:hover { filter: brightness(0.95); }

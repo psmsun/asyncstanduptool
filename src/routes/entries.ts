@@ -1,10 +1,31 @@
 import type { FastifyInstance } from 'fastify'
-import type { DbEntry, DbTeam } from '../types'
+import type { DbEntry, DbTeam, DbUser } from '../types'
 import { layout, esc } from '../templates'
 import { requireAuth } from '../middleware/auth'
 import { newId, todayStr } from '../db'
 
 export function registerEntriesRoutes(app: FastifyInstance): void {
+  // JSON API: current user's entry for today + "have you posted" state
+  app.get('/entries/today', async (request, reply) => {
+    const userId = request.session.get('userId') as string | undefined
+    if (!userId) {
+      return reply.code(401).send({ error: 'Not authenticated.' })
+    }
+    const user = request.server.db
+      .prepare('SELECT id, email, role, team_id, active FROM users WHERE id = ? AND active = 1')
+      .get(userId) as DbUser | undefined
+    if (!user) {
+      request.session.delete()
+      return reply.code(401).send({ error: 'Not authenticated.' })
+    }
+
+    const entry = request.server.db
+      .prepare('SELECT * FROM entries WHERE user_id = ? AND date = ?')
+      .get(user.id, todayStr()) as DbEntry | undefined
+
+    return reply.send({ posted: !!entry, entry: entry ?? null })
+  })
+
   // Show entry form (or edit today's existing entry)
   app.get('/entry', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.sessionUser!

@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <!--
-  D1 reference mockup — TEAM BOARD (PSM-11). Consumed by T4.
+  D1 reference mockup — TEAM BOARD (PSM-17). Consumed by T4.
   This is static reference markup, NOT a wired template. Coders reproduce this
-  structure in whatever Fastify view layer T1 establishes and bind the real
-  data. The class contract here is canonical: keep the class names and nesting.
-  Stylesheet path below is the design path; serve styles.css as a static asset
-  in the app and link it as /styles.css.
+  structure server-side (T1 ships no template engine — render via template
+  literals or a CTO-chosen @fastify/view engine) and bind the real data. The
+  class contract here is canonical: keep the class names and nesting.
+  In the running app the stylesheet is served from `public/styles.css` at
+  `/styles.css` (T1's @fastify/static). The relative link below is for opening
+  this file directly in a browser to preview the pattern.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Team board — Async Standup</title>
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../../../public/styles.css">
 </head>
 <body>
   <div class="page">
